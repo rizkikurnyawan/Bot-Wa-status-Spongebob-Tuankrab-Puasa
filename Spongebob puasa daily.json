@@ -1,0 +1,176 @@
+{
+  "name": "Spongebob puasa daily",
+  "nodes": [
+    {
+      "parameters": {
+        "resource": "Status",
+        "operation": "Send Image Status",
+        "session": "=lokal2",
+        "file": "={\n  \"mimetype\": \"image/jpeg\",\n  \"filename\": \"{{ $binary.data.fileName }}\",\n  \"url\": \"https://drive.google.com/uc?id={{ $json.id }}\"\n}\n",
+        "caption": "=Imsak Hari ini : {{ $('Code in JavaScript').item.json.imsakTime }}",
+        "requestOptions": {}
+      },
+      "type": "@devlikeapro/n8n-nodes-waha.WAHA",
+      "typeVersion": 202502,
+      "position": [
+        832,
+        0
+      ],
+      "id": "36c3a4bb-6cdb-4b67-8546-bff0bb9b0533",
+      "name": "Send image status",
+      "credentials": {
+        "wahaApi": {
+          "id": "Rm8z1bagoP0n78Ru",
+          "name": "WAHA account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// ===== WIB TIMEZONE (AMAN) =====\nconst now = new Date(\n  new Date().toLocaleString(\"en-US\", { timeZone: \"Asia/Jakarta\" })\n);\n\n// YYYY-MM-DD WIB\nconst todayStr = now.toISOString().slice(0, 10);\n\n// ===== JADWAL IMSAK =====\nconst imsakSchedule = {\n  \"2026-02-19\": \"04:31\",\n  \"2026-02-20\": \"04:32\",\n  \"2026-02-21\": \"04:32\",\n  \"2026-02-22\": \"04:32\",\n  \"2026-02-23\": \"04:32\",\n  \"2026-02-24\": \"04:32\",\n  \"2026-02-25\": \"04:32\",\n  \"2026-02-26\": \"04:32\",\n  \"2026-02-27\": \"04:33\",\n  \"2026-02-28\": \"04:33\",\n  \"2026-03-01\": \"04:33\",\n  \"2026-03-02\": \"04:33\",\n  \"2026-03-03\": \"04:33\",\n  \"2026-03-04\": \"04:33\",\n  \"2026-03-05\": \"04:33\",\n  \"2026-03-06\": \"04:33\",\n  \"2026-03-07\": \"04:33\",\n  \"2026-03-08\": \"04:33\",\n  \"2026-03-09\": \"04:33\",\n  \"2026-03-10\": \"04:33\",\n  \"2026-03-11\": \"04:33\",\n  \"2026-03-12\": \"04:33\",\n  \"2026-03-13\": \"04:33\",\n  \"2026-03-14\": \"04:33\",\n  \"2026-03-15\": \"04:33\",\n  \"2026-03-16\": \"04:33\",\n  \"2026-03-17\": \"04:32\",\n  \"2026-03-18\": \"04:32\",\n  \"2026-03-19\": \"04:32\",\n  \"2026-03-20\": \"04:32\"\n};\n\nconst imsakTime = imsakSchedule[todayStr];\n\n// Kalau bukan hari Ramadhan → stop\nif (!imsakTime) {\n  return [];\n}\n\n// ===== HITUNG DAY NUMBER (DATE-ONLY, TANPA JAM) =====\n\n// Hari pertama kirim = 19 Feb 2026\nconst startDate = new Date(2026, 1, 19); // bulan 0-based!\nconst todayDate = new Date(\n  now.getFullYear(),\n  now.getMonth(),\n  now.getDate()\n);\n\nconst diffTime = todayDate - startDate;\nconst dayNumber = Math.floor(diffTime / (1000 * 60 * 60 * 24)) + 1;\n\n// Stop kalau di luar 1–30\nif (dayNumber < 1 || dayNumber > 30) {\n  return [];\n}\n\n// ===== OUTPUT FINAL =====\nreturn [{\n  json: {\n    day: dayNumber,\n    filename: `${dayNumber}.jpg`,\n    imsakTime\n  }\n}];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        48,
+        0
+      ],
+      "id": "027dc8a1-5bc9-48d6-ba7f-f4f8d97be5ce",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "resource": "fileFolder",
+        "queryString": "={{ $json.filename }}",
+        "limit": 1,
+        "filter": {},
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        320,
+        0
+      ],
+      "id": "e73f5c57-0a1a-4a9e-8117-cfbaeb0f65c7",
+      "name": "Search files and folders",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "kGr7j8qacs9pUo47",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 4 * * *"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -176,
+        0
+      ],
+      "id": "67d5d7e3-a319-478d-9273-5ad9bc96ee63",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "value": "={{ $json.id }}",
+          "mode": "id"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        576,
+        0
+      ],
+      "id": "ba62280a-23c2-41bb-8774-07c86de505ae",
+      "name": "Download file",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "kGr7j8qacs9pUo47",
+          "name": "Google Drive account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Search files and folders",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search files and folders": {
+      "main": [
+        [
+          {
+            "node": "Download file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download file": {
+      "main": [
+        [
+          {
+            "node": "Send image status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send image status": {
+      "main": [
+        []
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": false,
+    "timeSavedMode": "fixed",
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "versionId": "48f2a981-9aca-471c-8412-fa4bbae9df4b",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "b9014a0f0bad5e65dab0f2b82afe190e311884bd31533646c7ea00317b161dbc"
+  },
+  "id": "Ptpzkf3bZ8gThkLVvzM8j",
+  "tags": []
+}
